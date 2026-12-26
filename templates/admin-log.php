@@ -1,7 +1,7 @@
 <?php namespace Pingr; ?>
 <?= partial('admin-tabs') ?>
-<section class="box">
-  <h2>Security Log</h2>
+<section>
+  <h2>Security log</h2>
   <p>Kept for <?= e(Audit::KEEP_DAYS) ?> days.</p>
   <table class="list">
     <tr><th>When</th><th>Event</th><th>Member</th><th>Detail</th><th>Address</th></tr>

@@ -30,7 +30,7 @@ final class Users
     {
         $user = self::byName($username);
         if ($user['id'] === Auth::id()) {
-            throw new HttpError(422, 'You cannot do that to yourself, silly.');
+            throw new HttpError(422, 'You cannot do that to yourself.');
         }
         if ($user['banned_at'] !== null || self::blocked(Auth::id(), $user['id'])) {
             throw HttpError::notFound();

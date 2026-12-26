@@ -28,7 +28,7 @@ final class SettingsController
 
     public static function profileForm(): void
     {
-        View::show('settings-profile', 'Edit Profile', ['me' => Auth::me()]);
+        View::show('settings-profile', 'Edit profile', ['me' => Auth::me()]);
     }
 
     public static function saveProfile(): void
@@ -46,7 +46,7 @@ final class SettingsController
             $params[":$field"] = $value;
         }
         Db::exec("UPDATE users SET $set WHERE id = :id", $params);
-        Auth::flash('Your profile has been updated!');
+        Auth::flash('Profile saved.');
         View::redirect('/u/' . Auth::me()['username']);
     }
 
@@ -54,7 +54,7 @@ final class SettingsController
 
     public static function themeForm(): void
     {
-        View::show('settings-theme', 'Pimp My Profile', ['colours' => Theme::colours(Auth::me()), 'theme' => Auth::me()]);
+        View::show('settings-theme', 'Colors', ['colours' => Theme::colours(Auth::me()), 'theme' => Auth::me()]);
     }
 
     public static function saveTheme(): void
@@ -65,7 +65,7 @@ final class SettingsController
             $colours[$part] = $preset[$part] ?? Request::raw($part);
         }
         Db::exec('UPDATE users SET theme = ? WHERE id = ?', [Theme::encode($colours), Auth::id()]);
-        Auth::flash('Your new colors are live. Looking good!');
+        Auth::flash('Colors saved.');
         View::redirect('/settings/theme');
     }
 
@@ -86,7 +86,7 @@ final class SettingsController
             Request::raw('pm_friends_only') === '1',
             Auth::id(),
         ]);
-        Auth::flash('Your privacy settings have been saved.');
+        Auth::flash('Privacy settings saved.');
         View::redirect('/settings/privacy');
     }
 
@@ -120,7 +120,7 @@ final class SettingsController
     {
         $code = Users::newRecoveryCode(Auth::id());
         Audit::log('recovery_code.replaced', Auth::id());
-        View::show('recovery-code', 'New Recovery Code', ['code' => $code, 'heading' => 'Your new recovery code', 'forUser' => null]);
+        View::show('recovery-code', 'New recovery code', ['code' => $code, 'heading' => 'Your new recovery code', 'forUser' => null]);
     }
 
     public static function twoFactorForm(string $error = ''): void
@@ -134,7 +134,7 @@ final class SettingsController
         if ($error !== '') {
             $secret = self::unsealSecret() ?? $secret;
         }
-        View::show('settings-2fa', 'Two-Step Login', [
+        View::show('settings-2fa', 'Two-step login', [
             'error' => $error,
             'secret' => $secret,
             'sealed' => Crypto::encrypt(Auth::id() . ':' . time() . ':' . $secret),
@@ -231,7 +231,7 @@ final class SettingsController
         }
         Users::delete($me['id']);
         Auth::logout();
-        View::show('goodbye', 'Goodbye');
+        View::show('goodbye', 'Account deleted');
     }
 
     // --- Invites --------------------------------------------------------------------------------
@@ -246,7 +246,7 @@ final class SettingsController
     public static function invites(): void
     {
         self::requireInvites();
-        View::show('invites', 'Invite Friends', [
+        View::show('invites', 'Invite friends', [
             'invites' => Db::all('SELECT * FROM invites WHERE created_by = ? AND expires_at > ? ORDER BY id DESC', [Auth::id(), time()]),
         ]);
     }

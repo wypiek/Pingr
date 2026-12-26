@@ -1,6 +1,6 @@
 <?php namespace Pingr; ?>
-<section class="box">
-  <h2>New Message</h2>
+<section>
+  <h2>New message</h2>
   <?php if ($error !== ''): ?><p class="error" role="alert"><?= e($error) ?></p><?php endif ?>
   <form method="post" action="/mail/new" class="stack">
     <?= csrf() ?>

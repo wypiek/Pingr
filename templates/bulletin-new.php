@@ -1,6 +1,6 @@
 <?php namespace Pingr; ?>
-<section class="box">
-  <h2>Post Bulletin</h2>
+<section>
+  <h2>Post a bulletin</h2>
   <?php if ($error !== ''): ?><p class="error" role="alert"><?= e($error) ?></p><?php endif ?>
   <form method="post" action="/bulletins/new" class="stack">
     <?= csrf() ?>

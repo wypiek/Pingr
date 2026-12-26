@@ -1,9 +1,7 @@
 # Pingr
 
-A 2004-style social network you can run on your own server: profiles you can paint any color, a Top 8, comments,
-bulletins, blogs, photos, mail, "Online Now!", and pings.
-
-There are no ads, no tracking and no algorithm. There is also no JavaScript.
+A 2004-style social network you can run on your own server. Members have a profile in their own colors with a Top 8 and
+comments, plus a blog, photos, bulletins, mail and pings. It works without JavaScript and fits any screen size.
 
 ## Start it with Docker
 
@@ -115,7 +113,7 @@ PHP and one SQLite file. That is plenty for a community of friends on one small 
 
 | Folder | What is in it |
 |---|---|
-| `public/` | The only folder the web can reach |
+| `public/` | The only folder the web can reach. `style.css` is the whole design |
 | `src/routes.php` | Every page, and who may open it. Start reading here |
 | `src/Users.php` | The privacy rules |
 | `src/Auth.php` | Passwords, sessions and form tokens |

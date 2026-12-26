@@ -1,11 +1,11 @@
 <?php namespace Pingr; ?>
-<section class="box">
+<section>
   <h2><?= e($message['subject']) ?></h2>
-  <p class="tabs"><a href="/mail">Inbox</a> | <a href="/mail/sent">Sent</a> | <a href="/mail/new">New Message</a></p>
+  <p class="tabs"><a href="/mail">Inbox</a> | <a href="/mail/sent">Sent</a> | <a href="/mail/new">New message</a></p>
   <div class="comment">
-    <div class="who"><?= user_link($other) ?><?= avatar($other) ?></div>
+    <div class="who"><?= avatar($other) ?></div>
     <div class="said">
-      <p class="dim"><?= e($incoming ? 'From' : 'To') ?> @<?= e($other['username']) ?>, <?= when($message['created_at']) ?></p>
+      <p><?= e($incoming ? 'From' : 'To') ?> <?= user_link($other) ?> <span class="dim"><?= when($message['created_at']) ?></span></p>
       <div><?= rich($message['body']) ?></div>
       <div class="tools">
         <?php if ($incoming): ?><a href="/mail/new?reply=<?= e($message['id']) ?>">Reply</a><?php endif ?>

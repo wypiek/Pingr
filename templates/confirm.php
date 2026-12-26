@@ -1,7 +1,7 @@
 <?php namespace Pingr; ?>
-<section class="box narrow">
-  <h2>Confirm Your Password</h2>
-  <p>This part of the site is sensitive, so please type your password again.</p>
+<section>
+  <h2>Confirm your password</h2>
+  <p>Type your password again to open this page.</p>
   <?php if ($error !== ''): ?><p class="error" role="alert"><?= e($error) ?></p><?php endif ?>
   <form method="post" action="/confirm" class="stack">
     <?= csrf() ?>

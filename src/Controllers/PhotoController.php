@@ -14,7 +14,7 @@ final class PhotoController
     {
         $user = Users::byName($name);
         Users::requireView($user);
-        View::show('photos', $user['display_name'] . "'s Photos", [
+        View::show('photos', $user['display_name'] . "'s photos", [
             'user' => $user, 'theme' => $user, 'isMe' => Auth::user() !== null && $user['id'] === Auth::id(),
             'photos' => Db::all('SELECT * FROM photos WHERE user_id = ? ORDER BY id DESC', [$user['id']]),
         ]);
@@ -30,7 +30,7 @@ final class PhotoController
         $file = Images::store('photo');
         $id = Db::insert('INSERT INTO photos (user_id, file, caption, created_at) VALUES (?, ?, ?, ?)', [Auth::id(), $file, $caption, time()]);
         Db::exec('UPDATE users SET avatar_photo_id = ? WHERE id = ? AND avatar_photo_id IS NULL', [$id, Auth::id()]);
-        Auth::flash('Your photo has been uploaded!');
+        Auth::flash('Photo uploaded.');
         View::redirect('/u/' . Auth::me()['username'] . '/photos');
     }
 
@@ -92,7 +92,7 @@ final class PhotoController
     {
         self::findMine($id);
         Db::exec('UPDATE users SET avatar_photo_id = ? WHERE id = ?', [$id, Auth::id()]);
-        Auth::flash('That is your new profile picture!');
+        Auth::flash('Profile picture changed.');
         View::redirect('/u/' . Auth::me()['username']);
     }
 

@@ -1,8 +1,8 @@
 <?php namespace Pingr; ?>
-<section class="box narrow">
-  <h2>Sign Up</h2>
+<section>
+  <h2>Sign up</h2>
   <?php if ($mode === 'closed'): ?>
-  <p>Sign up is closed right now. Check back later!</p>
+  <p>Sign up is closed right now.</p>
   <?php else: ?>
   <?php if ($error !== ''): ?><p class="error" role="alert"><?= e($error) ?></p><?php endif ?>
   <form method="post" action="/signup" class="stack">
@@ -17,7 +17,7 @@
     <small>At least <?= e(Auth::MIN_PASSWORD) ?> characters. A few random words work great.</small>
     <label>Password again <input name="password2" type="password" required autocomplete="new-password"></label>
     <label class="trap" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
-    <button>Sign Up!</button>
+    <button>Sign up</button>
   </form>
   <p>We do not ask for your email address.</p>
   <?php endif ?>

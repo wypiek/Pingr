@@ -1,9 +1,9 @@
 <?php namespace Pingr; ?>
-<section class="box">
-  <h2>Browse Members</h2>
+<section>
+  <h2>Browse members</h2>
   <form action="/browse" class="row">
     <label>Name <input name="q" value="<?= e($query) ?>" maxlength="50"></label>
-    <label><input type="checkbox" name="online" value="1"<?php if ($onlineOnly): ?> checked<?php endif ?>> Online now only</label>
+    <label><input type="checkbox" name="online" value="1"<?php if ($onlineOnly): ?> checked<?php endif ?>> Only people online now</label>
     <button>Search</button>
   </form>
   <?php if ($people === []): ?><p>Nobody found.</p><?php endif ?>

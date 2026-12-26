@@ -1,7 +1,7 @@
 <?php namespace Pingr; ?>
-<section class="box">
+<section>
   <h2><?= e($user['display_name']) ?>'s Photos</h2>
-  <p><a href="<?= e(profile_url($user)) ?>">« Back to profile</a></p>
+  <p><a href="<?= e(profile_url($user)) ?>">Back to profile</a></p>
   <?php if ($photos === []): ?><p>No photos yet.</p><?php endif ?>
   <div class="cards">
     <?php foreach ($photos as $photo): ?>
@@ -10,8 +10,8 @@
   </div>
 </section>
 <?php if ($isMe): ?>
-<section class="box">
-  <h2>Upload a Photo</h2>
+<section>
+  <h2>Upload a photo</h2>
   <form method="post" action="/photos" enctype="multipart/form-data" class="stack">
     <?= csrf() ?>
     <label>Picture <input type="file" name="photo" accept="image/jpeg,image/png,image/gif,image/webp" required></label>

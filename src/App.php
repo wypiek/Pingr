@@ -148,10 +148,10 @@ final class App
             if ($status === 500 || $status === 421) {
                 throw new \RuntimeException('Keep it simple: the database may be what is broken.');
             }
-            View::show('error', 'Oops!', $vars);
+            View::show('error', 'Error', $vars);
         } catch (\Throwable) {
             ob_clean();
-            echo '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Oops!</title><h1>Oops!</h1><p>' . e($message) . '</p>';
+            echo '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Error</title><h1>Error</h1><p>' . e($message) . '</p>';
         }
     }
 }

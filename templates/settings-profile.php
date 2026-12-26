@@ -5,9 +5,9 @@ use Pingr\Controllers\SettingsController as S;
 
 ?>
 <?= partial('settings-tabs') ?>
-<section class="box">
-  <h2>Edit Profile</h2>
-  <p>Want a picture? <a href="<?= e(profile_url($me)) ?>/photos">Upload a photo</a>. Your first one becomes your profile picture.</p>
+<section>
+  <h2>Edit profile</h2>
+  <p>To add a picture, <a href="<?= e(profile_url($me)) ?>/photos">upload a photo</a>. The first one becomes your profile picture.</p>
   <form method="post" action="/settings" class="stack">
     <?= csrf() ?>
     <?php foreach (S::PROFILE_FIELDS as $field => [$label, $max, $large]): ?>
@@ -18,6 +18,6 @@ use Pingr\Controllers\SettingsController as S;
     <?php endforeach ?>
     <label>Relationship status <select name="relationship"><?= options(array_combine(S::RELATIONSHIPS, S::RELATIONSHIPS), $me['relationship']) ?></select></label>
     <label>Here for <select name="here_for"><?= options(array_combine(S::HERE_FOR, S::HERE_FOR), $me['here_for']) ?></select></label>
-    <button>Save Profile</button>
+    <button>Save</button>
   </form>
 </section>

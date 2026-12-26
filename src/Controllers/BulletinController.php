@@ -17,7 +17,7 @@ final class BulletinController
              ORDER BY b.id DESC LIMIT 26 OFFSET :offset',
             [':me' => Auth::id(), ':offset' => ($page - 1) * 25]
         );
-        View::show('bulletins', 'Bulletin Board', ['bulletins' => array_slice($bulletins, 0, 25), 'page' => $page, 'more' => count($bulletins) > 25]);
+        View::show('bulletins', 'Bulletins', ['bulletins' => array_slice($bulletins, 0, 25), 'page' => $page, 'more' => count($bulletins) > 25]);
     }
 
     /** Only the writer, their friends and admins can open a bulletin, whatever the profile's visibility. */
@@ -38,7 +38,7 @@ final class BulletinController
 
     public static function form(string $error = ''): void
     {
-        View::show('bulletin-new', 'Post Bulletin', ['error' => $error, 'subject' => Request::raw('subject'), 'body' => Request::raw('body')]);
+        View::show('bulletin-new', 'Post a bulletin', ['error' => $error, 'subject' => Request::raw('subject'), 'body' => Request::raw('body')]);
     }
 
     public static function create(): void
@@ -53,7 +53,7 @@ final class BulletinController
             return;
         }
         Db::exec('INSERT INTO bulletins (user_id, subject, body, created_at) VALUES (?, ?, ?, ?)', [Auth::id(), $subject, $body, time()]);
-        Auth::flash('Your bulletin is up! All your friends can see it.');
+        Auth::flash('Bulletin posted.');
         View::redirect('/bulletins');
     }
 

@@ -19,7 +19,7 @@ final class RateLimit
             [':bucket' => Crypto::mac('rate', $action . '|' . $who), ':reset' => $now + $seconds, ':now' => $now]
         );
         if ($hits > $max) {
-            throw new HttpError(429, 'Whoa, slow down! You have done that too many times. Please wait a while and try again.');
+            throw new HttpError(429, 'You have done that too many times. Please wait a while and try again.');
         }
     }
 

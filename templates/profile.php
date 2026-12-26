@@ -2,64 +2,50 @@
 namespace Pingr;
 
 $url = profile_url($user);
-$first = $user['display_name'];
+$name = $user['display_name'];
+$details = $full ? array_filter([
+    'Mood' => $user['mood'], 'Location' => $user['location'], 'Status' => $user['relationship'], 'Here for' => $user['here_for'],
+]) : [];
+$interests = $full ? array_filter([
+    'General' => $user['likes_general'], 'Music' => $user['likes_music'], 'Movies' => $user['likes_movies'],
+    'Books' => $user['likes_books'], 'Heroes' => $user['likes_heroes'],
+]) : [];
 ?>
-<div class="cols">
-  <div class="slim">
-    <h1><?= e($user['display_name']) ?></h1>
-    <div class="intro">
-      <?= avatar($user, 'large') ?>
-      <div>
-        <?php if ($user['headline'] !== ''): ?><p><b>"<?= e($user['headline']) ?>"</b></p><?php endif ?>
-        <p class="dim">@<?= e($user['username']) ?></p>
-        <p><?= online_badge($user) ?></p>
-        <?php if ($full): ?>
-        <?php if ($user['location'] !== ''): ?><p><?= e($user['location']) ?></p><?php endif ?>
-        <?php if ($me !== null): ?><p>Last login:<br><?= day($user['last_login_at'] ?? $user['created_at']) ?></p><?php endif ?>
-        <?php endif ?>
-      </div>
+<h1><?= e($name) ?></h1>
+<?php if ($user['headline'] !== ''): ?><p>"<?= e($user['headline']) ?>"</p><?php endif ?>
+<div class="cols flip">
+  <div>
+    <?= avatar($user) ?>
+    <?= online_badge($user) ?>
+    <div class="contact">
+      <?php if ($full): ?>
+      <a href="<?= e($url) ?>/photos">Photos (<?= e($photoCount) ?>)</a>
+      <a href="<?= e($url) ?>/blog">Blog</a>
+      <?php endif ?>
+      <?php if ($me === null): ?>
+      <span><a href="/login">Log in</a> or <a href="/signup">sign up</a> to write to <?= e($name) ?>.</span>
+      <?php elseif ($isMe): ?>
+      <a href="/settings">Edit my profile</a>
+      <a href="/settings/theme">Change my colors</a>
+      <a href="/settings/privacy">Who can see this?</a>
+      <?php else: ?>
+      <a href="/mail/new?to=<?= e($user['username']) ?>">Send a message</a>
+      <?= button($url . '/ping', 'Ping') ?>
+      <?php if ($relation['friends']): ?><?= button($url . '/unfriend', 'Remove from friends') ?>
+      <?php elseif ($relation['received']): ?><?= button($url . '/friend', 'Accept friend request') ?>
+      <?php elseif ($relation['sent']): ?><span>Friend request sent</span>
+      <?php else: ?><?= button($url . '/friend', 'Add to friends') ?><?php endif ?>
+      <?= button($url . '/block', 'Block') ?>
+      <a href="/report/user/<?= e($user['id']) ?>">Report</a>
+      <?php endif ?>
     </div>
     <?php if ($full): ?>
-    <?php if ($user['mood'] !== ''): ?><p><b>Mood:</b> <?= e($user['mood']) ?></p><?php endif ?>
-    <p><b>View my:</b> <a href="<?= e($url) ?>/photos">Photos (<?= e($photoCount) ?>)</a> | <a href="<?= e($url) ?>/blog">Blog</a></p>
-    <?php endif ?>
-
-    <?php if ($me === null): ?>
-    <section class="box"><h2>Contacting <?= e($first) ?></h2><p><a href="/login">Log in</a> or <a href="/signup">sign up</a> to get in touch!</p></section>
-    <?php elseif ($isMe): ?>
-    <section class="box"><h2>This Is You!</h2>
-      <p><a href="/settings">Edit profile</a> | <a href="/settings/theme">Change colors</a> | <a href="/settings/privacy">Privacy</a></p></section>
-    <?php else: ?>
-    <section class="box">
-      <h2>Contacting <?= e($first) ?></h2>
-      <div class="contact">
-        <a href="/mail/new?to=<?= e($user['username']) ?>">Send Message</a>
-        <?= button($url . '/ping', 'Ping!') ?>
-        <?php if ($relation['friends']): ?><?= button($url . '/unfriend', 'Remove Friend') ?>
-        <?php elseif ($relation['received']): ?><?= button($url . '/friend', 'Accept Friend Request') ?>
-        <?php elseif ($relation['sent']): ?><span>Request sent</span>
-        <?php else: ?><?= button($url . '/friend', 'Add to Friends') ?><?php endif ?>
-        <?= button($url . '/block', 'Block User') ?>
-        <a href="/report/user/<?= e($user['id']) ?>">Report</a>
-      </div>
-    </section>
-    <?php endif ?>
-
-    <p class="address"><b>Profile address:</b><br><?= e(Config::url() . $url) ?></p>
-
-    <?php if ($full): ?>
-    <?php $interests = array_filter(['General' => $user['likes_general'], 'Music' => $user['likes_music'], 'Movies' => $user['likes_movies'], 'Books' => $user['likes_books'], 'Heroes' => $user['likes_heroes']]); ?>
-    <?php if ($interests !== []): ?>
-    <section class="box">
-      <h2><?= e($first) ?>'s Interests</h2>
-      <table class="facts"><?php foreach ($interests as $label => $text): ?><tr><th><?= e($label) ?></th><td><?= rich($text) ?></td></tr><?php endforeach ?></table>
-    </section>
-    <?php endif ?>
-    <section class="box">
-      <h2><?= e($first) ?>'s Details</h2>
+    <section>
+      <h2>Details</h2>
       <table class="facts">
-        <?php if ($user['relationship'] !== ''): ?><tr><th>Status</th><td><?= e($user['relationship']) ?></td></tr><?php endif ?>
-        <?php if ($user['here_for'] !== ''): ?><tr><th>Here for</th><td><?= e($user['here_for']) ?></td></tr><?php endif ?>
+        <?php foreach ($details as $label => $text): ?><tr><th><?= e($label) ?></th><td><?= e($text) ?></td></tr><?php endforeach ?>
+        <tr><th>Username</th><td><?= e($user['username']) ?></td></tr>
+        <?php if ($me !== null): ?><tr><th>Last login</th><td><?= day($user['last_login_at'] ?? $user['created_at']) ?></td></tr><?php endif ?>
         <tr><th>Member since</th><td><?= day($user['created_at']) ?></td></tr>
         <tr><th>Profile views</th><td><?= e(number_format($user['profile_views'])) ?></td></tr>
       </table>
@@ -69,40 +55,44 @@ $first = $user['display_name'];
 
   <div class="wide">
     <?php if (!$full): ?>
-    <section class="box"><h2>This Profile Is Private</h2>
-      <p><?= e($first) ?> only shares their profile with friends. Send a friend request to see more.</p></section>
+    <section>
+      <h2>Private profile</h2>
+      <p>Only <?= e($name) ?>'s friends can see the rest of this profile.</p>
+    </section>
     <?php else: ?>
-    <?php if ($me !== null && !$isMe): ?>
-    <section class="network">
-      <?php if ($relation['friends']): ?><?= e($first) ?> is your friend!
-      <?php elseif ($relation['extended']): ?><?= e($first) ?> is in your extended network
-      <?php else: ?><?= e($first) ?> is new to your network. Say hi!<?php endif ?>
-      <?php if ($relation['mutual'] !== []): ?><small>You both know <?php foreach ($relation['mutual'] as $i => $friend): ?><?php if ($i > 0): ?>, <?php endif ?><?= user_link($friend) ?><?php endforeach ?></small><?php endif ?>
+    <?php if ($me !== null && !$isMe && $relation['extended']): ?>
+    <p><?= e($name) ?> is <?= e($relation['friends'] ? 'your friend' : 'a friend of a friend') ?>.
+      <?php if ($relation['mutual'] !== []): ?>You both know <?php foreach ($relation['mutual'] as $i => $friend): ?><?= e($i > 0 ? ', ' : '') ?><?= user_link($friend) ?><?php endforeach ?>.<?php endif ?></p>
+    <?php endif ?>
+    <?php if ($user['about'] !== '' || $user['meet'] !== ''): ?>
+    <section>
+      <h2>About me</h2>
+      <?php if ($user['about'] !== ''): ?><div class="text"><?= rich($user['about']) ?></div><?php endif ?>
+      <?php if ($user['meet'] !== ''): ?><h3>Who I'd like to meet</h3><div class="text"><?= rich($user['meet']) ?></div><?php endif ?>
     </section>
     <?php endif ?>
-    <section class="box">
-      <h2><?= e($first) ?>'s Latest Blog Entries</h2>
+    <?php if ($interests !== []): ?>
+    <section>
+      <h2>Interests</h2>
+      <table class="facts"><?php foreach ($interests as $label => $text): ?><tr><th><?= e($label) ?></th><td><?= rich($text) ?></td></tr><?php endforeach ?></table>
+    </section>
+    <?php endif ?>
+    <section>
+      <h2>Blog <a href="<?= e($url) ?>/blog">All entries</a></h2>
       <?php if ($posts === []): ?><p>No entries yet.</p><?php endif ?>
       <ul class="plain"><?php foreach ($posts as $post): ?><li><a href="/blog/<?= e($post['id']) ?>"><?= e($post['title']) ?></a> <span class="dim"><?= when($post['created_at']) ?></span></li><?php endforeach ?></ul>
     </section>
-    <section class="box">
-      <h2><?= e($first) ?>'s Blurbs</h2>
-      <h3>About me:</h3>
-      <div class="user-text"><?= rich($user['about'] !== '' ? $user['about'] : 'A mystery, for now.') ?></div>
-      <?php if ($user['meet'] !== ''): ?><h3>Who I'd like to meet:</h3><div class="user-text"><?= rich($user['meet']) ?></div><?php endif ?>
-    </section>
     <?php if ($me === null): ?>
-    <section class="box"><h2><?= e($first) ?>'s Friend Space</h2><p><a href="/login">Log in</a> to see friends and comments.</p></section>
+    <section><h2>Friends and comments</h2><p><a href="/login">Log in</a> to see them.</p></section>
     <?php else: ?>
-    <section class="box">
-      <h2><?= e($first) ?>'s Friend Space (Top 8)</h2>
-      <p><?= e($first) ?> has <b class="new"><?= e($friendCount) ?></b> <?= e($friendCount === 1 ? 'friend' : 'friends') ?>.</p>
+    <section>
+      <h2>Top 8 <a href="<?= e($url) ?>/friends">All friends (<?= e($friendCount) ?>)</a></h2>
+      <?php if ($top === []): ?><p>No friends yet.</p><?php endif ?>
       <div class="cards"><?php foreach ($top as $friend): ?><?= user_card($friend) ?><?php endforeach ?></div>
-      <p><a href="<?= e($url) ?>/friends">View all of <?= e($first) ?>'s friends</a></p>
     </section>
-    <section class="box" id="comments">
-      <h2><?= e($first) ?>'s Friends Comments</h2>
-      <p>Displaying <b><?= e(count($comments)) ?></b> of <b><?= e($commentCount) ?></b> comments (<a href="<?= e($url) ?>/comments">view all</a>)</p>
+    <section id="comments">
+      <h2>Comments <?php if ($commentCount > 0): ?><a href="<?= e($url) ?>/comments">All comments (<?= e($commentCount) ?>)</a><?php endif ?></h2>
+      <?php if ($comments === []): ?><p>No comments yet.</p><?php endif ?>
       <?php foreach ($comments as $comment): ?>
       <?= partial('comment', ['comment' => $comment, 'kind' => 'comment', 'delete' => '/comments/' . $comment['id'] . '/delete',
           'mayDelete' => $isMe || $comment['author_id'] === $me['id'] || $me['is_admin']]) ?>
@@ -110,8 +100,8 @@ $first = $user['display_name'];
       <?php if ($isMe || $relation['friends']): ?>
       <form method="post" action="<?= e($url) ?>/comments" class="stack">
         <?= csrf() ?>
-        <label>Add a comment <textarea name="body" rows="3" maxlength="2000" required></textarea></label>
-        <button>Post Comment</button>
+        <label>Write a comment <textarea name="body" rows="3" maxlength="2000" required></textarea></label>
+        <button>Post</button>
       </form>
       <?php endif ?>
     </section>

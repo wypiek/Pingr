@@ -30,7 +30,7 @@ final class Auth
     /** Only call this on routes that need a login. */
     public static function me(): array
     {
-        return self::user() ?? throw new HttpError(403, 'You must be logged in to do that!');
+        return self::user() ?? throw new HttpError(403, 'You must be logged in to do that.');
     }
 
     public static function id(): int

@@ -14,7 +14,7 @@ final class MailController
 
     public static function sent(): void
     {
-        self::folder('Sent Mail', 'm.sender_id = :me AND m.sender_deleted = 0', 'm.recipient_id');
+        self::folder('Sent', 'm.sender_id = :me AND m.sender_deleted = 0', 'm.recipient_id');
     }
 
     /** $where and $other are fixed strings from the two methods above. */
@@ -61,7 +61,7 @@ final class MailController
             $old['subject'] = mb_substr(str_starts_with($message['subject'], 'Re: ') ? $message['subject'] : 'Re: ' . $message['subject'], 0, 100);
             $old['body'] = "\n\n[quote]" . mb_substr($message['body'], 0, 4000) . '[/quote]';
         }
-        View::show('mail-new', 'New Message', ['error' => $error, 'old' => $old]);
+        View::show('mail-new', 'New message', ['error' => $error, 'old' => $old]);
     }
 
     public static function send(): void
@@ -84,7 +84,7 @@ final class MailController
             return;
         }
         Db::exec('INSERT INTO messages (sender_id, recipient_id, subject, body, created_at) VALUES (?, ?, ?, ?, ?)', [Auth::id(), $to['id'], $subject, $body, time()]);
-        Auth::flash('Your message has been sent!');
+        Auth::flash('Message sent.');
         View::redirect('/mail');
     }
 

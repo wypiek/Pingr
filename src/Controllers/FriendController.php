@@ -10,7 +10,7 @@ final class FriendController
     public static function index(): void
     {
         $id = [':me' => Auth::id()];
-        View::show('friends', 'My Friends', [
+        View::show('friends', 'My friends', [
             'requests' => Db::all('SELECT ' . Users::CARD . ', u.headline FROM friend_requests r JOIN users u ON u.id = r.from_id WHERE r.to_id = :me AND ' . Users::VISIBLE . ' ORDER BY r.created_at', $id),
             'sent' => Db::all('SELECT ' . Users::CARD . ' FROM friend_requests r JOIN users u ON u.id = r.to_id WHERE r.from_id = :me AND ' . Users::VISIBLE . ' ORDER BY r.created_at', $id),
             'friends' => Db::all('SELECT ' . Users::CARD . ', f.top_rank FROM friends f JOIN users u ON u.id = f.friend_id WHERE f.user_id = :me AND ' . Users::VISIBLE . ' ORDER BY u.display_name COLLATE NOCASE', $id),
@@ -32,7 +32,7 @@ final class FriendController
                 Db::exec('UPDATE friends SET top_rank = ? WHERE user_id = ? AND friend_id = ?', [$rank, Auth::id(), $friend]);
             }
         });
-        Auth::flash('Your Top 8 has been saved. Hope nobody gets upset!');
+        Auth::flash('Top 8 saved.');
         View::redirect('/friends');
     }
 
@@ -43,14 +43,14 @@ final class FriendController
         RateLimit::hit('friend', (string) Auth::id(), 60, 86400);
         $message = Db::tx(static function () use ($user): string {
             if (Users::areFriends(Auth::id(), $user['id'])) {
-                return 'You are already friends!';
+                return 'You are already friends.';
             }
             if (Db::value('SELECT 1 FROM friend_requests WHERE from_id = ? AND to_id = ?', [$user['id'], Auth::id()]) !== null) {
                 Users::befriend(Auth::id(), $user['id']);
-                return $user['display_name'] . ' is now your friend!';
+                return $user['display_name'] . ' is now your friend.';
             }
             Db::exec('INSERT OR IGNORE INTO friend_requests (from_id, to_id, created_at) VALUES (?, ?, ?)', [Auth::id(), $user['id'], time()]);
-            return 'Friend request sent!';
+            return 'Friend request sent.';
         });
         Auth::flash($message);
         View::redirect(Request::next('/u/' . $user['username']));
@@ -79,7 +79,7 @@ final class FriendController
             Db::exec('INSERT INTO pings (from_id, to_id, created_at) VALUES (:a, :b, :now)
                       ON CONFLICT (from_id, to_id) DO UPDATE SET created_at = :now', [':a' => Auth::id(), ':b' => $user['id'], ':now' => time()]);
         });
-        Auth::flash('You pinged ' . $user['display_name'] . '!');
+        Auth::flash('You pinged ' . $user['display_name'] . '.');
         View::redirect(Request::next('/u/' . $user['username']));
     }
 

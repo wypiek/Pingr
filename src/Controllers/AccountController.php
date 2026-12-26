@@ -15,7 +15,7 @@ final class AccountController
             View::redirect('/');
             return;
         }
-        View::show('signup', 'Sign Up', [
+        View::show('signup', 'Sign up', [
             'error' => $error,
             'mode' => Settings::get('registration'),
             'username' => Request::raw('username'),
@@ -59,7 +59,7 @@ final class AccountController
         }
         RateLimit::hit('signup-done', $network, 10, 86400);
         Auth::completeLogin($id);
-        View::show('recovery-code', 'Welcome!', ['code' => $code, 'heading' => 'Welcome to ' . Settings::get('site_name') . '!', 'forUser' => null]);
+        View::show('recovery-code', 'Welcome', ['code' => $code, 'heading' => 'Welcome to ' . Settings::get('site_name'), 'forUser' => null]);
     }
 
     // --- Logging in -----------------------------------------------------------------------------
@@ -70,7 +70,7 @@ final class AccountController
             View::redirect('/');
             return;
         }
-        View::show('login', 'Log In', ['error' => $error, 'notice' => $notice, 'username' => Request::raw('username'), 'next' => Request::next('/')]);
+        View::show('login', 'Log in', ['error' => $error, 'notice' => $notice, 'username' => Request::raw('username'), 'next' => Request::next('/')]);
     }
 
     public static function login(): void
@@ -92,7 +92,7 @@ final class AccountController
             View::redirect('/login');
             return;
         }
-        View::show('login-code', 'Enter Your Code', ['error' => $error, 'next' => Request::next('/')]);
+        View::show('login-code', 'Enter your code', ['error' => $error, 'next' => Request::next('/')]);
     }
 
     public static function code(): void
@@ -117,7 +117,7 @@ final class AccountController
 
     public static function recoverForm(string $error = ''): void
     {
-        View::show('recover', 'Get Back In', ['error' => $error, 'username' => Request::raw('username')]);
+        View::show('recover', 'Reset your password', ['error' => $error, 'username' => Request::raw('username')]);
     }
 
     /** The recovery code sets a new password and turns off 2FA, then is replaced by a new code. */
@@ -149,14 +149,14 @@ final class AccountController
         Auth::endAllSessions($id);
         Audit::log('recover.ok', $id);
         Auth::completeLogin($id);
-        View::show('recovery-code', 'Welcome back!', ['code' => $newCode, 'heading' => 'Welcome back! Your new password is set.', 'forUser' => null]);
+        View::show('recovery-code', 'Password changed', ['code' => $newCode, 'heading' => 'Your new password is set', 'forUser' => null]);
     }
 
     // --- "Please confirm it is you" -------------------------------------------------------------
 
     public static function confirmForm(string $error = ''): void
     {
-        View::show('confirm', 'Confirm Your Password', ['error' => $error, 'next' => Request::next('/settings/security')]);
+        View::show('confirm', 'Confirm your password', ['error' => $error, 'next' => Request::next('/settings/security')]);
     }
 
     public static function confirm(): void

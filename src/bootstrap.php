@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Pingr;
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 define('Pingr\ROOT', dirname(__DIR__));
 
 error_reporting(E_ALL);

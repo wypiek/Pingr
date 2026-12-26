@@ -1,6 +1,6 @@
 <?php namespace Pingr; ?>
 <?= partial('settings-tabs') ?>
-<section class="box">
+<section>
   <h2>Privacy</h2>
   <form method="post" action="/settings/privacy" class="stack">
     <?= csrf() ?>
@@ -11,8 +11,8 @@
     <button>Save</button>
   </form>
 </section>
-<section class="box">
-  <h2>Blocked People</h2>
+<section>
+  <h2>Blocked people</h2>
   <?php if ($blocked === []): ?><p>You have not blocked anybody.</p><?php endif ?>
-  <ul class="plain"><?php foreach ($blocked as $person): ?><li><?= e($person['display_name']) ?> (@<?= e($person['username']) ?>) - <?= button(profile_url($person) . '/unblock', 'Unblock') ?></li><?php endforeach ?></ul>
+  <ul class="plain"><?php foreach ($blocked as $person): ?><li><?= e($person['display_name']) ?> (@<?= e($person['username']) ?>) <?= button(profile_url($person) . '/unblock', 'Unblock') ?></li><?php endforeach ?></ul>
 </section>

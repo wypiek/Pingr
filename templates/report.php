@@ -1,5 +1,5 @@
 <?php namespace Pingr; ?>
-<section class="box narrow">
+<section>
   <h2>Report</h2>
   <p>You are reporting this <?= e($kind === 'user' ? 'profile' : ($kind === 'postcomment' ? 'comment' : $kind)) ?> by <?= user_link($user) ?>:</p>
   <?php if (trim($excerpt) !== ''): ?><blockquote><?= e($excerpt) ?></blockquote><?php endif ?>
@@ -7,6 +7,6 @@
   <form method="post" action="/report/<?= e($kind) ?>/<?= e($id) ?>" class="stack">
     <?= csrf() ?>
     <label>What is wrong with it? <textarea name="body" rows="4" maxlength="1000" required></textarea></label>
-    <button>Send Report</button>
+    <button>Send report</button>
   </form>
 </section>

@@ -14,7 +14,7 @@ function e(string|int|null $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
 }
 
-/** User-written text with [b], [i], [u], [s], [quote], links and smileys. */
+/** User-written text with [b], [i], [u], [s], [quote] and links. */
 function rich(string $text): string
 {
     return Text::format($text);
@@ -63,19 +63,19 @@ function is_online(array $user): bool
 /** Visitors who are not logged in do not get to see who is online. */
 function online_badge(array $user): string
 {
-    return is_online($user) && Auth::user() !== null ? '<span class="online">Online Now!</span>' : '';
+    return is_online($user) && Auth::user() !== null ? '<span class="online">online now</span>' : '';
 }
 
-function avatar(array $user, string $class = ''): string
+function avatar(array $user): string
 {
     $src = $user['avatar_photo_id'] === null ? '/img/no-photo.svg' : '/photo/' . $user['avatar_photo_id'] . '/thumb';
-    return '<a href="' . e(profile_url($user)) . '"><img class="' . e(trim('avatar ' . $class)) . '" src="' . e($src) . '" alt="' . e($user['display_name']) . '"></a>';
+    return '<a href="' . e(profile_url($user)) . '"><img class="avatar" src="' . e($src) . '" alt="' . e($user['display_name']) . '"></a>';
 }
 
-/** Name over picture, as used in friend lists. */
+/** Picture with the name under it, as used in friend lists. */
 function user_card(array $user): string
 {
-    return '<div class="card">' . user_link($user) . avatar($user) . online_badge($user) . '</div>';
+    return '<div class="card">' . avatar($user) . user_link($user) . online_badge($user) . '</div>';
 }
 
 function when(?int $time): string
@@ -101,7 +101,7 @@ function plural(int $count, string $one, ?string $many = null): string
 function pager(int $page, bool $hasMore, array $query = []): string
 {
     $link = static fn (int $to, string $label): string => '<a href="?' . e(http_build_query($query + ['page' => $to])) . '">' . e($label) . '</a>';
-    $links = array_filter([$page > 1 ? $link($page - 1, '« Previous') : '', $hasMore ? $link($page + 1, 'Next »') : '']);
+    $links = array_filter([$page > 1 ? $link($page - 1, 'Previous') : '', $hasMore ? $link($page + 1, 'Next') : '']);
     return $links === [] ? '' : '<p class="pager">' . implode(' | ', $links) . '</p>';
 }
 

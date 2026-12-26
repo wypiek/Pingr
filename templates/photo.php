@@ -1,7 +1,7 @@
 <?php namespace Pingr; ?>
-<section class="box photo">
+<section>
   <h2><?= e($owner['display_name']) ?>'s Photos</h2>
-  <p><?php if ($newer !== null): ?><a href="/photo/<?= e($newer) ?>">« Newer</a> | <?php endif ?><a href="<?= e(profile_url($owner)) ?>/photos">All photos</a><?php if ($older !== null): ?> | <a href="/photo/<?= e($older) ?>">Older »</a><?php endif ?></p>
+  <p><?php if ($newer !== null): ?><a href="/photo/<?= e($newer) ?>">Newer</a> | <?php endif ?><a href="<?= e(profile_url($owner)) ?>/photos">All photos</a><?php if ($older !== null): ?> | <a href="/photo/<?= e($older) ?>">Older</a><?php endif ?></p>
   <img class="full" src="/photo/<?= e($photo['id']) ?>/full" alt="<?= e($photo['caption'] ?: 'Photo') ?>">
   <?php if ($photo['caption'] !== ''): ?><p><b><?= e($photo['caption']) ?></b></p><?php endif ?>
   <p class="dim"><?= when($photo['created_at']) ?></p>

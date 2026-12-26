@@ -10,17 +10,17 @@ namespace Pingr;
 final class Theme
 {
     public const PARTS = [
-        'page' => 'Page background', 'box' => 'Box background', 'head' => 'Box headings',
+        'page' => 'Page edges', 'box' => 'Background behind text', 'head' => 'Heading bars',
         'headtext' => 'Heading text', 'text' => 'Text', 'link' => 'Links',
     ];
-    private const CLASSIC = ['page' => '#e8edf5', 'box' => '#ffffff', 'head' => '#ffcc99', 'headtext' => '#993300', 'text' => '#000000', 'link' => '#003399'];
+    private const PLAIN = ['page' => '#ffffff', 'box' => '#ffffff', 'head' => '#dddddd', 'headtext' => '#000000', 'text' => '#000000', 'link' => '#0033aa'];
     public const PRESETS = [
-        'Classic' => self::CLASSIC,
-        'Bubblegum' => ['page' => '#ffb6d9', 'box' => '#fff0f8', 'head' => '#ff3399', 'headtext' => '#ffffff', 'text' => '#660033', 'link' => '#cc0066'],
-        'xX_Midnight_Xx' => ['page' => '#000000', 'box' => '#1a1a1a', 'head' => '#990000', 'headtext' => '#ffffff', 'text' => '#dddddd', 'link' => '#ff5555'],
-        'The Matrix' => ['page' => '#001100', 'box' => '#000000', 'head' => '#003300', 'headtext' => '#66ff66', 'text' => '#33dd33', 'link' => '#99ff99'],
-        'Surf Shack' => ['page' => '#33bbcc', 'box' => '#fffbe6', 'head' => '#ff9933', 'headtext' => '#ffffff', 'text' => '#224455', 'link' => '#0077aa'],
-        'Purple Haze' => ['page' => '#4b2a7b', 'box' => '#efe6ff', 'head' => '#8855cc', 'headtext' => '#ffffff', 'text' => '#2a1a44', 'link' => '#5522aa'],
+        'Plain' => self::PLAIN,
+        'Pink' => ['page' => '#ffb6d9', 'box' => '#fff0f8', 'head' => '#cc2277', 'headtext' => '#ffffff', 'text' => '#660033', 'link' => '#cc0066'],
+        'Black and red' => ['page' => '#000000', 'box' => '#1a1a1a', 'head' => '#990000', 'headtext' => '#ffffff', 'text' => '#dddddd', 'link' => '#ff5555'],
+        'Green screen' => ['page' => '#001100', 'box' => '#000000', 'head' => '#003300', 'headtext' => '#66ff66', 'text' => '#33dd33', 'link' => '#99ff99'],
+        'Beach' => ['page' => '#33bbcc', 'box' => '#fffbe6', 'head' => '#ff9933', 'headtext' => '#222222', 'text' => '#224455', 'link' => '#0077aa'],
+        'Purple' => ['page' => '#4b2a7b', 'box' => '#efe6ff', 'head' => '#8855cc', 'headtext' => '#ffffff', 'text' => '#2a1a44', 'link' => '#5522aa'],
     ];
 
     /** @return array<string, string> always complete, always valid #rrggbb values */
@@ -28,7 +28,7 @@ final class Theme
     {
         $saved = json_decode($user['theme'], true);
         $colours = [];
-        foreach (self::CLASSIC as $part => $default) {
+        foreach (self::PLAIN as $part => $default) {
             $value = $saved[$part] ?? null;
             $colours[$part] = is_string($value) && self::valid($value) ? $value : $default;
         }
@@ -44,7 +44,7 @@ final class Theme
     public static function encode(array $colours): string
     {
         $clean = array_filter(array_intersect_key($colours, self::PARTS), static fn (string $c): bool => self::valid($c));
-        return array_map('strtolower', $clean) === self::CLASSIC ? '' : (string) json_encode($clean);
+        return array_map('strtolower', $clean) === self::PLAIN ? '' : (string) json_encode($clean);
     }
 
     public static function css(array $user): string

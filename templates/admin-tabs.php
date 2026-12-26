@@ -1,2 +1,2 @@
 <?php namespace Pingr; ?>
-<p class="tabs"><a href="/admin">Control Panel</a> | <a href="/admin/users">Members</a> | <a href="/admin/log">Security Log</a></p>
+<p class="tabs"><a href="/admin">Overview</a> | <a href="/admin/users">Members</a> | <a href="/admin/log">Security log</a></p>

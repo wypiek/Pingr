@@ -86,7 +86,7 @@ final class ProfileController
              ORDER BY f.top_rank IS NULL, f.top_rank, u.display_name COLLATE NOCASE LIMIT 41 OFFSET :offset',
             [':id' => $user['id'], ':me' => Auth::id(), ':offset' => ($page - 1) * 40]
         );
-        View::show('profile-friends', $user['display_name'] . "'s Friends", [
+        View::show('profile-friends', $user['display_name'] . "'s friends", [
             'user' => $user, 'theme' => $user, 'friends' => array_slice($friends, 0, 40), 'page' => $page, 'more' => count($friends) > 40,
         ]);
     }
@@ -97,7 +97,7 @@ final class ProfileController
         Users::requireView($user);
         $page = Request::page();
         $comments = self::loadComments($user['id'], 31, ($page - 1) * 30);
-        View::show('profile-comments', $user['display_name'] . "'s Comments", [
+        View::show('profile-comments', $user['display_name'] . "'s comments", [
             'user' => $user, 'theme' => $user, 'me' => Auth::me(), 'comments' => array_slice($comments, 0, 30),
             'canComment' => self::mayComment($user), 'page' => $page, 'more' => count($comments) > 30,
         ]);
@@ -117,7 +117,7 @@ final class ProfileController
         }
         $body = Request::required('body', 2000, 'Your comment', true);
         Db::exec('INSERT INTO profile_comments (profile_id, author_id, body, created_at) VALUES (?, ?, ?, ?)', [$user['id'], Auth::id(), $body, time()]);
-        Auth::flash('Your comment has been posted!');
+        Auth::flash('Comment posted.');
         View::redirect('/u/' . $user['username'] . '#comments');
     }
 

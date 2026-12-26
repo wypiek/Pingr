@@ -18,7 +18,7 @@ final class BlogController
              FROM posts p WHERE p.user_id = ? ORDER BY p.id DESC LIMIT 11 OFFSET ?',
             [$user['id'], ($page - 1) * 10]
         );
-        View::show('blog', $user['display_name'] . "'s Blog", [
+        View::show('blog', $user['display_name'] . "'s blog", [
             'user' => $user, 'theme' => $user, 'me' => Auth::user(), 'posts' => array_slice($posts, 0, 10), 'page' => $page, 'more' => count($posts) > 10,
         ]);
     }
@@ -59,7 +59,7 @@ final class BlogController
         foreach (['title', 'body', 'mood', 'listening'] as $field) {
             $old[$field] = $typed ? Request::raw($field) : ($post[$field] ?? '');
         }
-        View::show('blog-edit', $post === null ? 'New Blog Entry' : 'Edit Blog Entry', [
+        View::show('blog-edit', $post === null ? 'New blog entry' : 'Edit blog entry', [
             'error' => $error, 'old' => $old, 'action' => $post === null ? '/blog/new' : '/blog/' . $post['id'] . '/edit',
         ]);
     }

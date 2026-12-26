@@ -10,19 +10,10 @@ namespace Pingr;
 final class Text
 {
     private const TAGS = ['b' => 'b', 'i' => 'i', 'u' => 'u', 's' => 's', 'quote' => 'blockquote'];
-    private const SMILEYS = [
-        ':)' => '🙂', ':-)' => '🙂', ':D' => '😃', ':-D' => '😃', ';)' => '😉', ';-)' => '😉', ':P' => '😛', ':-P' => '😛',
-        ':(' => '🙁', ':-(' => '🙁', ":'(" => '😢', ':O' => '😮', '8)' => '😎', '8-)' => '😎', '<3' => '❤️', 'XD' => '😆', '>:(' => '😠',
-    ];
 
     public static function format(string $text): string
     {
-        $smileys = array_map(static fn (string $s): string => preg_quote($s, '~'), array_keys(self::SMILEYS));
-        usort($smileys, static fn (string $a, string $b): int => strlen($b) <=> strlen($a));
-        $parts = preg_split(
-            '~(\[/?(?:b|i|u|s|quote)\]|https?://[^\s<>"\[\]]+|(?<![^\s\]])(?:' . implode('|', $smileys) . ')(?![\w/]))~iu',
-            $text, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY
-        );
+        $parts = preg_split('~(\[/?(?:b|i|u|s|quote)\]|https?://[^\s<>"\[\]]+)~iu', $text, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
         $html = '';
         $open = [];
         foreach ($parts === false ? [] : $parts as $part) {
@@ -41,8 +32,6 @@ final class Text
                 $url = rtrim($part, '.,;:!?\')');
                 $html .= '<a href="' . e($url) . '" rel="nofollow noopener noreferrer ugc" target="_blank">' . e($url) . '</a>'
                     . e(substr($part, strlen($url)));
-            } elseif (isset(self::SMILEYS[strtoupper($part)])) {
-                $html .= self::SMILEYS[strtoupper($part)];
             } else {
                 $html .= nl2br(e($part), false);
             }

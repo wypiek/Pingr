@@ -9,7 +9,7 @@ final class AdminController
 {
     public static function index(): void
     {
-        View::show('admin', 'Control Panel', [
+        View::show('admin', 'Admin', [
             'counts' => [
                 'members' => (int) Db::value('SELECT COUNT(*) FROM users'),
                 'online now' => (int) Db::value('SELECT COUNT(*) FROM users WHERE last_seen_at > ?', [time() - 300]),
@@ -98,7 +98,7 @@ final class AdminController
         $code = Users::newRecoveryCode($id);
         Audit::log('admin.recovery_code', Auth::id(), '@' . $user['username']);
         Audit::log('recovery_code.replaced', $id, 'by an admin');
-        View::show('recovery-code', 'Recovery Code', ['code' => $code, 'heading' => 'Recovery code for @' . $user['username'], 'forUser' => $user]);
+        View::show('recovery-code', 'Recovery code', ['code' => $code, 'heading' => 'Recovery code for @' . $user['username'], 'forUser' => $user]);
     }
 
     public static function deleteUser(int $id): void
@@ -117,6 +117,6 @@ final class AdminController
     {
         $page = Request::page();
         $rows = Db::all('SELECT a.*, u.username FROM audit_log a LEFT JOIN users u ON u.id = a.user_id ORDER BY a.id DESC LIMIT 101 OFFSET ?', [($page - 1) * 100]);
-        View::show('admin-log', 'Security Log', ['rows' => array_slice($rows, 0, 100), 'page' => $page, 'more' => count($rows) > 100]);
+        View::show('admin-log', 'Security log', ['rows' => array_slice($rows, 0, 100), 'page' => $page, 'more' => count($rows) > 100]);
     }
 }

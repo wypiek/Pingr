@@ -153,8 +153,7 @@ check('html is escaped', Text::format('<script>"\'&') === '&lt;script&gt;&quot;&
 check('unclosed and crossed tags stay balanced', Text::format('[b][i]x[/b]') === '<b><i>x[/b]</i></b>');
 check('javascript links are not links', !str_contains(Text::format('javascript:alert(1)'), '<a'));
 check('a link cannot break out of its attribute', substr_count(Text::format('http://a/"onclick="x'), '"') === 6);
-check('smiley inside an entity is left alone', Text::format('"x";)') === '&quot;x&quot;;)');
-check('smiley works', Text::format('hi :) there') === 'hi 🙂 there');
+check('smileys stay as typed', Text::format('hi :) <3') === 'hi :) &lt;3');
 check('bad UTF-8 does not crash', is_string(Text::format("a\xFFb")));
 
 section('one-time codes match RFC 6238');
@@ -264,7 +263,7 @@ check('made-up relationship is ignored', Db::value("SELECT relationship FROM use
 $ann->post('/settings/theme', ['page' => 'red;} body{background:url(//evil)}', 'link' => '#123456', 'extra' => '#ffffff']);
 $css = $bob->get('/u/ann/theme.css')->body;
 check('theme keeps colours only', str_contains($css, '--link: #123456') && !str_contains($css, 'evil') && !str_contains($css, 'extra'));
-$ann->post('/settings/theme', ['preset' => 'The Matrix']);
+$ann->post('/settings/theme', ['preset' => 'Green screen']);
 check('theme preset', str_contains($ann->get('/u/ann/theme.css')->body, '#001100'));
 $ann->post('/settings', ['display_name' => "Ann\u{202E}nimda", 'mood' => "a\nb\0c"]);
 check('direction tricks are removed from names', Db::value("SELECT display_name FROM users WHERE username = 'ann'") === 'Annnimda');
@@ -316,7 +315,7 @@ foreach ($expect as $visibility => $statuses) {
         }
     }
 }
-check('friends-only profile shows members a small card', $carl->get('/u/ann')->status === 200 && $carl->sees('Profile Is Private') && !$carl->sees('hello from bob') && !$carl->sees('ABOUT-SECRET'));
+check('friends-only profile shows members a small card', $carl->get('/u/ann')->status === 200 && $carl->sees('Private profile') && !$carl->sees('hello from bob') && !$carl->sees('ABOUT-SECRET'));
 check('nor does the report form give it away', $carl->get('/report/user/' . id('ann'))->status === 200 && !$carl->sees('ABOUT-SECRET') && $bob->get('/report/user/' . id('ann'))->sees('ABOUT-SECRET'));
 check('friends-only profile does not exist for visitors', $stranger->get('/u/ann')->status === 404);
 check('members still see the profile picture', $carl->get("/photo/{$photo['id']}/thumb")->status === 200);
@@ -363,9 +362,9 @@ check('accepting does', Users::areFriends(id('ann'), id('carl')) && Users::areFr
 $ann->post('/friends/top', ['top1' => id('carl'), 'top2' => id('bob'), 'top3' => id('boss')]);
 check('top 8 holds friends only', array_column(Db::all('SELECT friend_id FROM friends WHERE user_id = ? AND top_rank > 0 ORDER BY top_rank', [id('ann')]), 'friend_id') === [id('carl'), id('bob')]);
 $carl->post('/u/ann/ping');
-check('ping arrives', $ann->get('/')->sees('Pinged!'));
+check('ping arrives', $ann->get('/')->sees('pinged you'));
 $ann->post('/u/carl/ping');
-check('ping back answers it', !$ann->get('/')->sees('Pinged!') && $carl->get('/')->sees('Pinged!'));
+check('ping back answers it', !$ann->get('/')->sees('pinged you') && $carl->get('/')->sees('pinged you'));
 $ann->post('/u/carl/block');
 check('a block ends the friendship', !Users::areFriends(id('ann'), id('carl')));
 foreach (['/u/ann', '/u/ann/blog', '/blog/1', "/photo/{$photo['id']}/thumb"] as $path) {
@@ -462,7 +461,7 @@ $cli = static function (string ...$args): string {
 check('doctor', str_starts_with($cli('doctor'), '0'));
 check('backup', str_starts_with($cli('backup'), '0'));
 $files = [Images::path($photo['file'], true), Images::path($photo['file'], false)];
-check('delete my account', $ann->post('/settings/delete', ['username' => 'ann'])->sees('Goodbye') && id('ann') === 0);
+check('delete my account', $ann->post('/settings/delete', ['username' => 'ann'])->sees('have been deleted') && id('ann') === 0);
 check('with everything in it', Db::value('SELECT (SELECT COUNT(*) FROM posts) + (SELECT COUNT(*) FROM photos) + (SELECT COUNT(*) FROM profile_comments) + (SELECT COUNT(*) FROM friends)') === 0 && !file_exists($files[0]) && !file_exists($files[1]));
 check('restore', str_starts_with($cli('restore', glob("$dir/backups/*.tar.gz")[0]), '0') && file_exists($files[0]) && str_starts_with($cli('recovery-code', 'ann'), '0'));
 check('a restore logs everybody out', $bob->get('/mail')->status === 303);

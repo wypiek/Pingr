@@ -1,12 +1,12 @@
 <?php namespace Pingr; ?>
-<section class="box">
-  <h2><?= e($user['display_name']) ?>'s Comments</h2>
-  <p><a href="<?= e(profile_url($user)) ?>">« Back to profile</a></p>
+<section>
+  <h2><?= e($user['display_name']) ?>'s comments</h2>
+  <p><a href="<?= e(profile_url($user)) ?>">Back to profile</a></p>
   <?php if ($canComment): ?>
   <form method="post" action="<?= e(profile_url($user)) ?>/comments" class="stack">
     <?= csrf() ?>
-    <label>Add a comment <textarea name="body" rows="3" maxlength="2000" required></textarea></label>
-    <button>Post Comment</button>
+    <label>Write a comment <textarea name="body" rows="3" maxlength="2000" required></textarea></label>
+    <button>Post</button>
   </form>
   <?php endif ?>
   <?php if ($comments === []): ?><p>No comments yet.</p><?php endif ?>
