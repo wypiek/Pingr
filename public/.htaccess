@@ -1,0 +1,9 @@
+# Apache only. nginx, Caddy and FrankenPHP do not need this file.
+Options -Indexes -MultiViews
+<IfModule mod_php.c>
+    php_value upload_max_filesize 8M
+    php_value post_max_size 9M
+</IfModule>
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]

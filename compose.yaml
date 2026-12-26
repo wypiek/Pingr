@@ -1,0 +1,28 @@
+services:
+  pingr:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      PINGR_URL: ${PINGR_URL:-http://localhost}
+      # Behind your own reverse proxy? Set PINGR_LISTEN=:80 and PINGR_TRUSTED_PROXIES in .env.
+      SERVER_NAME: ${PINGR_LISTEN:-${PINGR_URL:-http://localhost}}
+      PINGR_TRUSTED_PROXIES: ${PINGR_TRUSTED_PROXIES:-}
+    volumes:
+      - pingr-data:/app/data
+      - caddy-data:/data
+      - caddy-config:/config
+    # Even if somebody broke into the site, they would get no root, no writable program files and no new rights.
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  pingr-data:
+  caddy-data:
+  caddy-config:

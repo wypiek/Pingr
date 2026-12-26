@@ -1,0 +1,26 @@
+{
+	admin off
+	skip_install_trust
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 60s
+		}
+	}
+	frankenphp {
+		# Web pages never start other programs. (The "pingr" command does, so this is only set here.)
+		php_ini disable_functions "exec,passthru,shell_exec,system,popen,proc_open,pcntl_exec"
+	}
+}
+
+{$SERVER_NAME:http://localhost} {
+	root /app/public
+	request_body {
+		max_size 10MB
+	}
+	# No "encode gzip" here on purpose: compressing pages that hold secrets can leak them (the BREACH attack).
+	header -Server
+	@hidden path */.*
+	respond @hidden 404
+	php_server
+}

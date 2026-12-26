@@ -1,0 +1,219 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+namespace Pingr;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require __DIR__ . '/../src/bootstrap.php';
+ini_set('log_errors', '0');
+
+const USAGE = <<<TXT
+Pingr command line
+
+  pingr create-admin NAME     Create an admin account (asks for a password)
+  pingr make-admin NAME       Make a member an admin
+  pingr remove-admin NAME     Make an admin an ordinary member
+  pingr recovery-code NAME    New recovery code for somebody who is locked out
+  pingr invite                Print an invite link, from the first admin
+  pingr backup [KEEP]         Save everything to data/backups, keep the newest KEEP files (default 7)
+  pingr restore FILE          Replace the site's data with a backup, or - to read it from standard input.
+                              Stop the site first
+  pingr doctor                Check that the server is set up correctly
+
+TXT;
+
+function say(string $line): void
+{
+    echo $line, "\n";
+}
+
+function ask_secret(string $prompt): string
+{
+    $terminal = stream_isatty(STDIN);
+    if ($terminal) {
+        echo $prompt;
+        exec('stty -echo');
+    }
+    try {
+        return rtrim((string) fgets(STDIN), "\r\n");
+    } finally {
+        if ($terminal) {
+            exec('stty echo');
+            echo "\n";
+        }
+    }
+}
+
+function run_tar(array $args): void
+{
+    $process = proc_open(['tar', ...$args], [1 => STDERR, 2 => STDERR], $pipes);
+    if ($process === false || proc_close($process) !== 0) {
+        throw new \RuntimeException('tar failed. Nothing was changed.');
+    }
+}
+
+function user(?string $name): array
+{
+    if ($name === null) {
+        exit(USAGE);
+    }
+    return Db::row('SELECT * FROM users WHERE username = ?', [$name]) ?? throw new \RuntimeException("There is no member called $name.");
+}
+
+function set_admin(array $user, bool $admin): void
+{
+    if (!$admin && Db::value('SELECT COUNT(*) FROM users WHERE is_admin = 1 AND id <> ?', [$user['id']]) === 0) {
+        throw new \RuntimeException('That is the only admin.');
+    }
+    Db::exec('UPDATE users SET is_admin = ?, banned_at = NULL WHERE id = ?', [$admin, $user['id']]);
+    Audit::log($admin ? 'console.make_admin' : 'console.remove_admin', $user['id']);
+    say('@' . $user['username'] . ($admin ? ' is now an admin.' : ' is now an ordinary member.'));
+}
+
+function backup(int $keep): void
+{
+    $data = Config::dataDir();
+    $dir = $data . '/backups';
+    $work = $dir . '/.work-' . bin2hex(random_bytes(4));
+    umask(0077);
+    mkdir($work, 0700, true);
+    $file = $dir . '/pingr-' . date('Y-m-d-His') . '.tar.gz';
+    try {
+        Crypto::mac('', ''); // makes sure secret.key exists
+        // VACUUM INTO takes a consistent copy while the site is running.
+        Db::exec('VACUUM INTO ?', [$work . '/pingr.sqlite']);
+        if (!is_dir($data . '/photos')) {
+            mkdir($data . '/photos', 0700);
+        }
+        run_tar(['-czf', $file . '.part', '-C', $work, 'pingr.sqlite', '-C', $data, 'secret.key', 'photos']);
+        rename($file . '.part', $file);
+    } finally {
+        array_map('unlink', glob($work . '/*') ?: []);
+        rmdir($work);
+        if (is_file($file . '.part')) {
+            unlink($file . '.part');
+        }
+    }
+    $all = glob($dir . '/pingr-*.tar.gz') ?: [];
+    foreach (array_slice(array_reverse($all), max(1, $keep)) as $old) {
+        unlink($old);
+    }
+    say("Saved $file (" . number_format(filesize($file) / 1048576, 1) . ' MB).');
+    say('It holds private messages and the secret key. Copy it to another machine, and keep it private.');
+}
+
+function restore(string $file): void
+{
+    if ($file !== '-' && !is_file($file)) {
+        throw new \RuntimeException("There is no file at $file.");
+    }
+    $data = Config::dataDir();
+    $new = $data . '/.restore-' . date('Y-m-d-His');
+    $old = $data . '/before-restore-' . date('Y-m-d-His');
+    umask(0077);
+    mkdir($new, 0700, true);
+    if ($file === '-') {
+        $file = $new . '/upload.tar.gz';
+        file_put_contents($file, STDIN);
+    }
+    run_tar(['-xzf', (string) realpath($file), '-C', $new, '--no-same-owner', 'pingr.sqlite', 'secret.key', 'photos']);
+    $check = (new \PDO('sqlite:' . $new . '/pingr.sqlite'))->query('PRAGMA integrity_check')->fetchColumn();
+    if ($check !== 'ok') {
+        throw new \RuntimeException('The database in that backup is damaged. Nothing was changed.');
+    }
+    mkdir($old, 0700);
+    foreach (['pingr.sqlite', 'pingr.sqlite-wal', 'pingr.sqlite-shm', 'secret.key', 'photos'] as $item) {
+        if (file_exists("$data/$item")) {
+            rename("$data/$item", "$old/$item");
+        }
+        if (file_exists("$new/$item")) {
+            rename("$new/$item", "$data/$item");
+        }
+    }
+    array_map('unlink', glob($new . '/*') ?: []);
+    rmdir($new);
+    Db::exec('DELETE FROM sessions'); // logins that ended after the backup must not come back to life
+    say("Restored. The data that was here before is in $old. Delete it when you are happy.");
+}
+
+function doctor(): bool
+{
+    $good = true;
+    $check = static function (bool $ok, string $what, string $fix, bool $serious = true) use (&$good): void {
+        say(($ok ? '  ok    ' : ($serious ? '  FAIL  ' : '  warn  ')) . $what . ($ok ? '' : "\n        -> $fix"));
+        $good = $good && ($ok || !$serious);
+    };
+    $check(PHP_VERSION_ID >= 80300, 'PHP ' . PHP_VERSION, 'Install PHP 8.3 or newer.');
+    foreach (['pdo_sqlite', 'sodium', 'mbstring', 'gd'] as $extension) {
+        $check(extension_loaded($extension), "PHP extension $extension", "Install the PHP extension $extension.");
+    }
+    if (!$good) {
+        return false;
+    }
+    $check(defined('PASSWORD_ARGON2ID'), 'Argon2id password hashing', 'Use a PHP build that includes Argon2.');
+    $check(extension_loaded('exif'), 'PHP extension exif', 'Without it, some phone photos show up sideways.', false);
+    $check(Config::isHttps() || preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', Config::host()) === 1, 'Address ' . Config::url(), 'Use an https:// address in PINGR_URL. Without it, passwords can be read on the way.');
+    $data = Config::dataDir();
+    $check(is_writable($data), "Data folder $data", 'The web server user must be able to write there.');
+    $check(!str_starts_with(realpath($data) . '/', realpath(ROOT . '/public') . '/'), 'Data folder is outside public/', 'Move it, or anybody can download the database.');
+    $check(Db::value('PRAGMA integrity_check') === 'ok', 'Database (version ' . Db::value('PRAGMA user_version') . ')', 'The database is damaged. Restore a backup.');
+    Crypto::mac('', '');
+    $check((fileperms("$data/secret.key") & 0077) === 0 && (fileperms(Db::path()) & 0077) === 0, 'Private file permissions', "Run: chmod 600 $data/secret.key $data/pingr.sqlite", false);
+    $check(Db::value('SELECT COUNT(*) FROM users WHERE is_admin = 1') > 0, 'There is an admin', 'Run: pingr create-admin NAME', false);
+    $backups = glob("$data/backups/pingr-*.tar.gz") ?: [];
+    $check($backups !== [] && filemtime((string) end($backups)) > time() - 8 * 86400, 'There is a backup from this week', 'Run: pingr backup', false);
+    return $good;
+}
+
+try {
+    // Files made by the wrong user (usually root) would be unreadable for the web server.
+    $owner = is_dir(Config::dataDir()) ? fileowner(Config::dataDir()) : null;
+    if ($owner !== null && function_exists('posix_geteuid') && posix_geteuid() !== $owner) {
+        $ownerName = posix_getpwuid($owner)['name'] ?? $owner;
+        throw new \RuntimeException("Run this as the user that owns the data folder: sudo -u $ownerName bin/pingr ...");
+    }
+    $name = $argv[2] ?? null;
+    switch ($argv[1] ?? '') {
+        case 'create-admin':
+            if ($name === null) {
+                exit(USAGE);
+            }
+            [, $code] = Users::create($name, ask_secret('Password (at least ' . Auth::MIN_PASSWORD . ' characters): '), true);
+            say("Admin @$name created. Log in at " . Config::url() . '/login');
+            say("Recovery code, in case you lose the password. Write it down, it is not shown again:\n\n    $code\n");
+            break;
+        case 'make-admin':
+            set_admin(user($name), true);
+            break;
+        case 'remove-admin':
+            set_admin(user($name), false);
+            break;
+        case 'recovery-code':
+            $user = user($name);
+            say('Recovery code for @' . $user['username'] . ', to use at ' . Config::url() . '/recover: ' . Users::newRecoveryCode($user['id']));
+            Audit::log('recovery_code.replaced', $user['id'], 'from the console');
+            break;
+        case 'invite':
+            $admin = Db::value('SELECT id FROM users WHERE is_admin = 1 ORDER BY id') ?? throw new \RuntimeException('Create an admin first.');
+            $code = strtolower(Crypto::base32(random_bytes(15)));
+            Db::exec('INSERT INTO invites (code, created_by, created_at, expires_at) VALUES (?, ?, ?, ?)', [$code, $admin, time(), time() + 14 * 86400]);
+            say(Config::url() . '/signup?invite=' . $code);
+            break;
+        case 'backup':
+            backup((int) ($name ?? 7));
+            break;
+        case 'restore':
+            $name === null ? exit(USAGE) : restore($name);
+            break;
+        case 'doctor':
+            exit(doctor() ? 0 : 1);
+        default:
+            echo USAGE;
+    }
+} catch (\Throwable $e) {
+    fwrite(STDERR, 'Error: ' . $e->getMessage() . "\n");
+    exit(1);
+}
